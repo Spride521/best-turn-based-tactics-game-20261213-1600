@@ -78,6 +78,7 @@ export function startMission(missionIndex, announce) {
     cursor: null,
     abilityArmed: false,
     busy: false,
+    ending: false,
     gameOver: false,
     victory: false,
     log: [],
@@ -190,6 +191,7 @@ function updateHoverPreview() {
 // ---------- turn flow ----------
 
 function beginActivation() {
+  state.ending = false;
   // Skip units killed before their slot came up.
   while (state.queueIndex < state.queue.length && !state.queue[state.queueIndex].alive) {
     state.queueIndex++;
@@ -216,6 +218,12 @@ function beginActivation() {
 }
 
 async function endActivation() {
+  // Reentrancy guard: double E, E + End-turn click, or E during the
+  // auto-end window must not advance the queue twice, and a restart
+  // during the pause must not let this stale call touch the new mission.
+  if (state.ending || state.busy || state.gameOver) return;
+  state.ending = true;
+  const gen = generation;
   const unit = state.activeUnit;
   if (unit) {
     // Statuses tick down at the end of the afflicted unit's own turn.
@@ -226,6 +234,7 @@ async function endActivation() {
   state.abilityArmed = false;
   state.queueIndex++;
   await sleep(260);
+  if (gen !== generation) return;
   if (!state.gameOver) beginActivation();
 }
 
@@ -263,7 +272,11 @@ async function maybeAutoEnd(gen) {
   const unit = state.activeUnit;
   if (unit && unit.side === "warden" && unit.hasMoved && unit.hasActed && !state.gameOver) {
     await sleep(420);
-    if (gen === generation && !state.gameOver) endActivation();
+    // Only end if this same unit is still the active one: the player may
+    // have ended manually during the window, advancing to the next unit.
+    if (gen === generation && state.activeUnit === unit && !state.ending && !state.gameOver) {
+      endActivation();
+    }
   }
 }
 
@@ -552,7 +565,7 @@ function tileFromEvent(event) {
 
 function handleTileChosen(tile) {
   const unit = state.activeUnit;
-  if (!unit || unit.side !== "warden" || state.busy || state.gameOver) return;
+  if (!unit || unit.side !== "warden" || state.busy || state.ending || state.gameOver) return;
   const target = unitAt(state.units, tile.x, tile.y);
 
   if (state.abilityArmed) {
@@ -607,7 +620,7 @@ canvas.addEventListener("click", (event) => {
 function toggleAbility() {
   const unit = state.activeUnit;
   if (!unit || unit.side !== "warden" || unit.hasActed || unit.cooldown > 0 ||
-      state.busy || state.gameOver) return;
+      state.busy || state.ending || state.gameOver) return;
   state.abilityArmed = !state.abilityArmed;
   sfx.select();
   refresh();
@@ -616,7 +629,7 @@ function toggleAbility() {
 ui.abilityButton.addEventListener("click", toggleAbility);
 ui.waitButton.addEventListener("click", () => {
   const unit = state.activeUnit;
-  if (unit && unit.side === "warden" && !state.busy && !state.gameOver) {
+  if (unit && unit.side === "warden" && !state.busy && !state.ending && !state.gameOver) {
     logLine(unit.name + " ends its turn.");
     endActivation();
   }
@@ -671,7 +684,7 @@ window.addEventListener("keydown", (event) => {
   } else if (key === "q") {
     toggleAbility();
   } else if (key === "e") {
-    if (unit.side === "warden" && !state.busy) {
+    if (unit.side === "warden" && !state.busy && !state.ending) {
       logLine(unit.name + " ends its turn.");
       endActivation();
     }

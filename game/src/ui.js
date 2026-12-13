@@ -183,6 +183,12 @@ export function renderLog(state) {
     item.textContent = line;
     ui.battleLog.appendChild(item);
   }
+  // The panel holds exactly 4 lines; drop whole entries that would not
+  // fit instead of showing a clipped half-line or half an entry.
+  while (ui.battleLog.children.length > 1 &&
+         ui.battleLog.scrollHeight > ui.battleLog.clientHeight) {
+    ui.battleLog.removeChild(ui.battleLog.lastChild);
+  }
 }
 
 let bannerTimer = null;
