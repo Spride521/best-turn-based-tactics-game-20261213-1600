@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tideglass Wardens — Turn-Based Tactics</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="title-block">
+      <h1>Tideglass Wardens</h1>
+      <p id="mission-line">Mission 1 · The Sunken Causeway</p>
+    </div>
+    <div id="objective-block">
+      <span id="objective-label">Objective</span>
+      <strong id="objective-text">Defeat every enemy on the causeway</strong>
+      <span id="objective-progress">Enemies left: 5</span>
+    </div>
+    <div id="round-block">
+      <span id="round-label">Round</span>
+      <strong id="round-number">1</strong>
+      <span id="phase-label">Your move</span>
+    </div>
+  </header>
+
+  <section id="queue-bar" aria-label="Turn order">
+    <span id="queue-label">Turn order</span>
+    <ol id="turn-queue"></ol>
+  </section>
+
+  <main id="stage">
+    <div id="board-wrap">
+      <canvas id="board" width="768" height="576" aria-label="Tactics grid, 12 by 9"></canvas>
+      <div id="banner" class="hidden"></div>
+      <div id="end-screen" class="hidden"></div>
+    </div>
+
+    <aside id="side-panel">
+      <section id="unit-card">
+        <div id="unit-medallion">N</div>
+        <div id="unit-head">
+          <h2 id="unit-name">Netcaster</h2>
+          <p id="unit-role">Control · roots packs of enemies</p>
+        </div>
+        <div id="unit-hp-row">
+          <span id="unit-hp-text">HP 19 / 19</span>
+          <div id="unit-hp-bar"><div id="unit-hp-fill"></div></div>
+        </div>
+        <dl id="unit-stats">
+          <div><dt>Move</dt><dd id="stat-move">4</dd></div>
+          <div><dt>Range</dt><dd id="stat-range">3</dd></div>
+          <div><dt>Damage</dt><dd id="stat-damage">4–7</dd></div>
+          <div><dt>Speed</dt><dd id="stat-speed">9</dd></div>
+        </dl>
+        <p id="unit-status">Blue tiles = move · Amber tiles = attack range</p>
+      </section>
+
+      <section id="preview-card">
+        <h3>Damage preview</h3>
+        <div id="preview-body">Hover or tap an enemy inside the amber range to preview hit chance, damage, cover, high ground, flanking and counterattack before you commit.</div>
+      </section>
+
+      <section id="actions">
+        <button id="ability-button" type="button">Ability</button>
+        <button id="wait-button" type="button">End turn (E)</button>
+        <div id="small-actions">
+          <button id="restart-button" type="button">Restart (R)</button>
+          <button id="sound-button" type="button">Sound: on</button>
+        </div>
+        <div id="mission-tabs" role="group" aria-label="Choose mission">
+          <button type="button" data-mission="0" class="mission-tab active">1 Causeway</button>
+          <button type="button" data-mission="1" class="mission-tab">2 Market</button>
+          <button type="button" data-mission="2" class="mission-tab">3 Bell</button>
+        </div>
+      </section>
+
+      <section id="log-card">
+        <h3>Battle log</h3>
+        <ol id="battle-log"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="controls-bar">
+    <span><b>Mouse</b> click blue tile to move, click enemy in amber range to attack</span>
+    <span><b>Keys</b> WASD/arrows cursor · Enter confirm · Q ability · E end turn · Esc cancel</span>
+    <span id="terrain-legend"><i class="sw shallow"></i>Shallows cost 2 <i class="sw coral"></i>Coral cover −20% hit <i class="sw high"></i>Lantern platform +10% hit, +1 range <i class="sw rock"></i>Rock blocks</span>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
